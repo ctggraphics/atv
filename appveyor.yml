@@ -1,0 +1,30 @@
+version: 1.0.{build}
+
+image: Visual Studio 2022
+
+platform: x64
+
+build: off
+
+environment:
+  nodejs_version: "20"
+
+install:
+  - ps: Install-Product node $env:nodejs_version x64
+  - ps: node -v
+  - ps: npm -v
+  - ps: New-Item -ItemType Directory -Force -Path bin\mpv | Out-Null
+  - ps: Invoke-WebRequest -Uri "https://sourceforge.net/projects/mpv-player-windows/files/64bit/mpv-x86_64-20250427-git-2e44e7d.7z/download" -OutFile "mpv.7z"
+  - ps: 7z x mpv.7z -obin\mpv-temp | Out-Null
+  - ps: $mpv = Get-ChildItem -Path bin\mpv-temp -Filter mpv.exe -Recurse | Select-Object -First 1; Copy-Item (Split-Path $mpv.FullName)\* bin\mpv\ -Recurse -Force
+  - npm install
+
+build_script:
+  - npm run dist
+
+artifacts:
+  - path: release\*.exe
+    name: AMR-TV-Windows-EXE
+
+cache:
+  - node_modules
